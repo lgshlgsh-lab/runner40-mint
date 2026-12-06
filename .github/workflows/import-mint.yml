@@ -1,0 +1,29 @@
+name: Import RUNNER 40 Mint
+on:
+  push:
+    paths:
+      - '.github/workflows/import-mint.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import verified website archive
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MpbR5I3zlQ12ptVHGEoxAbfTzK/6b52443e-9e90-4332-9d9c-baa2475df246.zip' -o "$RUNNER_TEMP/mint.zip"
+          echo '54af43be2ac8d8aeba5ca8a15c8e370cf5b8cf7c8e02ec3c23e8231d6ac5e1c6  '"$RUNNER_TEMP/mint.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/mint.zip"
+          test "$(find videos -name '*.mp4' | wc -l)" -eq 25
+          test "$(find posters -name '*.jpg' | wc -l)" -eq 25
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add index.html training.html .nojekyll README.md assets videos posters
+          if ! git diff --cached --quiet; then
+            git commit -m 'Import verified RUNNER 40 Mint v1.2 static website'
+            git push origin HEAD:main
+          fi
