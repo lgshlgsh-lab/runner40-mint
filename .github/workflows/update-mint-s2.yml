@@ -1,0 +1,28 @@
+name: Update Mint soleus videos
+on:
+  push:
+    paths:
+      - '.github/workflows/update-mint-s2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace Mint S2 only
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MpbR5I3zlQ12ptVHGEoxAbfTzK/b3e7cfba-f187-4c97-ba28-c4991ec738d2.zip' -o "$RUNNER_TEMP/patch.zip"
+          echo 'd07f64b49ec91675f7ca02fd3d57420ac5f9feb368be25e80a6c5debf84e77a4  '"$RUNNER_TEMP/patch.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/patch.zip"
+          git rm --ignore-unmatch videos/S2.mp4 posters/S2.jpg
+          git add index.html training.html videos/S2-{L,R}.mp4 posters/S2-{L,R}.jpg
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Replace Mint soleus stretch with supplied right and mirrored left clips'
+            git push origin HEAD:main
+          fi
