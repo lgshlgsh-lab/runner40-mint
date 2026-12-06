@@ -1,0 +1,29 @@
+name: Import original RUNNER 40
+on:
+  push:
+    paths:
+      - '.github/workflows/import-original.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import original website in separate directory
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MpbR5I3zlQ12ptVHGEoxAbfTzK/5d562fd6-fe9f-482c-8c5a-382310f6ff28.zip' -o "$RUNNER_TEMP/original.zip"
+          echo '51c8581f8470b05005cb67363669868bdedcd8d2b2568131bc7919cd3b96962a  '"$RUNNER_TEMP/original.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/original.zip"
+          test "$(find original/videos -name '*.mp4' | wc -l)" -eq 25
+          test "$(find original/posters -name '*.jpg' | wc -l)" -eq 25
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add original
+          if ! git diff --cached --quiet; then
+            git commit -m 'Add original RUNNER 40 v1.2 without changing Mint'
+            git push origin HEAD:main
+          fi
