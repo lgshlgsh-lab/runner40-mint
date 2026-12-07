@@ -1,0 +1,28 @@
+name: Update original pink instructor soleus stretch
+on:
+  push:
+    paths:
+      - '.github/workflows/update-original-pink-s2.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install approved pink instructor S2
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MpbR5I3zlQ12ptVHGEoxAbfTzK/3807ad48-1e1d-4bfe-892f-6568dde0b457.zip' -o "$RUNNER_TEMP/pink.zip"
+          echo '6112abaa8848b4306a8943ffa5e92420a94e314f30d7cc3b0e77867e5348c443  '"$RUNNER_TEMP/pink.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/pink.zip"
+          git rm --ignore-unmatch original/videos/S2-{L,R}.mp4 original/posters/S2-{L,R}.jpg
+          git add original/index.html original/training.html original/videos/S2-{L,R}-pink.mp4 original/posters/S2-{L,R}-pink.jpg
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Replace original S2 with pink instructor and mirrored left clip'
+            git push origin HEAD:main
+          fi
