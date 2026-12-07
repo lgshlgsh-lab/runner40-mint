@@ -2,9 +2,9 @@ import numpy as np,wave
 from pathlib import Path
 import hashlib, zipfile
 sr=24000
-beat=.75
+beat=.5
 bar=4*beat
-dur=96
+dur=64
 N=sr*dur
 y=np.zeros(N)
 def note(t0,midi,length,amp,kind):
@@ -25,12 +25,12 @@ melody=[[76,79,74],[72,76,74],[72,69,71],[71,74,72],[76,74,71],[72,69,67],[69,72
 for k in range(32):
  start=k*bar
  root,notes=chords[k%8]
- note(start,root,2.8,.19,'bass')
- for m in notes:note(start-.35,m,3.8,.035,'pad')
+ note(start,root,2.8*2/3,.19,'bass')
+ for m in notes:note(start-.35*2/3,m,3.8*2/3,.035,'pad')
  for i,m in enumerate([notes[0],notes[2],notes[1],notes[3]]):
-  note(start+i*beat,m,1.55,.13,'keys')
+  note(start+i*beat,m,1.55*2/3,.13,'keys')
  if k%4!=3:
-  for off,m in zip([0,1.5,2.25],melody[k%8]):note(start+off,m,1.35,.085 if k%4!=1 else .055,'keys')
+  for off,m in zip([0,1,1.5],melody[k%8]):note(start+off,m,1.35*2/3,.085 if k%4!=1 else .055,'keys')
 # circular reverb tails make the repeat continuous
 dry=y.copy()
 for delay,gain in [(0.083,.13),(.17,.10),(.29,.08),(.47,.055),(.83,.035)]:
