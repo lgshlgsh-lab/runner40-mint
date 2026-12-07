@@ -1,0 +1,35 @@
+name: Set training music to 120 BPM
+on:
+  push:
+    paths:
+      - '.github/workflows/music-120bpm.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace music in both versions
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fLsS --retry 3 --max-time 120 'https://d2ol7oe51mr4n9.cloudfront.net/user_3MpbR5I3zlQ12ptVHGEoxAbfTzK/95b210e2-0683-477e-b959-217291bd69b4.zip' -o "$RUNNER_TEMP/music.zip"
+          echo '699677f837448bff3231f4c5ad523d66b0cccb9b27c363647e3d909560f6bca1  '"$RUNNER_TEMP/music.zip" | sha256sum -c -
+          unzip -q -o "$RUNNER_TEMP/music.zip"
+          python3 - <<'PY'
+          from pathlib import Path
+          for name in ['index.html','training.html','original/index.html','original/training.html']:
+              p=Path(name);s=p.read_text()
+              if 'background-music-120.m4a' in s: continue
+              assert s.count('background-music.m4a')==1,name
+              p.write_text(s.replace('background-music.m4a','background-music-120.m4a'))
+          PY
+          git add index.html training.html original/index.html original/training.html assets/background-music-120.m4a assets/background-music-source.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git diff --cached --quiet; then
+            git commit -m 'Set background music to 120 BPM in both training sites'
+            git push origin HEAD:main
+          fi
